@@ -1,0 +1,27 @@
+{
+  "architecture": [6, 32, 16, 3],
+  "batch": "full",
+  "epochs": 200,
+  "evaluation_interval": 20,
+  "feature_keys": [
+    "total_pages",
+    "avg_n0",
+    "avg_n1",
+    "max_delta",
+    "high_delta_pages",
+    "imbalance_ratio"
+  ],
+  "label_keys": [
+    "max_migrations",
+    "access_diff_threshold",
+    "migration_interval_ms"
+  ],
+  "learning_rate": 0.001,
+  "output_bounds": {
+    "access_diff_threshold": [0, 1000000],
+    "max_migrations": [0, 4096],
+    "migration_interval_ms": [0, 60000]
+  },
+  "seed": 20260910,
+  "validation_fraction": 0.2
+}

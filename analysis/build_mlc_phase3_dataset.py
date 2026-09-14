@@ -21,16 +21,21 @@ def main() -> int:
     args = parser.parse_args()
     decision = json.loads(args.decision.read_text())
     winner = decision.get("winner")
+    run_pattern = None
     if decision.get("decision") == "fallback_zero_migration":
         winner = {"access_diff_threshold": 2, "configured_max_migrations": 0,
                   "migration_interval_ms": 0}
+        # The threshold has no effect when migration is disabled. Scans may use
+        # either threshold for their control directory, so discover both.
+        run_pattern = "t*-m0-i0-r*"
     elif decision.get("decision") != "migrate" or not winner:
         parser.error("decision does not contain a supported label")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     stem = (f"t{winner['access_diff_threshold']}-m{winner['configured_max_migrations']}"
             f"-i{winner['migration_interval_ms']}-r*")
+    run_pattern = run_pattern or stem
     records = []
-    for run_dir in sorted(args.scan_root.glob(stem)):
+    for run_dir in sorted(args.scan_root.glob(run_pattern)):
         if not run_dir.is_dir():
             continue
         features_path = run_dir / "features.json"
@@ -67,7 +72,8 @@ def main() -> int:
     if not records:
         parser.error("no complete winner runs found")
     args.output.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in records))
-    print(json.dumps({"records": len(records), "winner": stem}, sort_keys=True))
+    print(json.dumps({"records": len(records), "source_pattern": run_pattern,
+                      "label": stem}, sort_keys=True))
     return 0
 
 
